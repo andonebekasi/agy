@@ -13,6 +13,7 @@ USE_SYSTEM=false
 FORCE_INSTALL=false
 CREATE_GEMINI_SYMLINK=true
 UPDATE_PATH=true
+INTERACTIVE_MENU=false
 
 # Colors (disabled if stdout is not a TTY)
 if [ -t 1 ]; then
@@ -46,6 +47,7 @@ Options:
   -f, --force        Reinstall even if agy is already installed
       --no-gemini    Do not create the 'gemini' symlink pointing to 'agy'
       --no-path      Do not modify shell rc files (~/.bashrc, ~/.zshrc, ~/.profile)
+  -m, --menu         Launch interactive menu to choose installation mode
   -h, --help         Show this help message
 
 Examples:
@@ -80,6 +82,10 @@ while [ "$#" -gt 0 ]; do
             ;;
         --no-path)
             UPDATE_PATH=false
+            shift
+            ;;
+        -m|--menu)
+            INTERACTIVE_MENU=true
             shift
             ;;
         -h|--help)
@@ -160,6 +166,8 @@ install_dependencies() {
         run_as_root apt-get install -y -qq ca-certificates "${missing[@]}"
     elif command -v dnf >/dev/null 2>&1; then
         run_as_root dnf install -y -q ca-certificates "${missing[@]}"
+    elif command -v microdnf >/dev/null 2>&1; then
+        run_as_root microdnf install -y ca-certificates "${missing[@]}"
     elif command -v yum >/dev/null 2>&1; then
         run_as_root yum install -y -q ca-certificates "${missing[@]}"
     elif command -v pacman >/dev/null 2>&1; then
@@ -300,7 +308,79 @@ verify_installation() {
     fi
 }
 
+show_interactive_menu() {
+    local tty_in="/dev/stdin"
+    if [ ! -t 0 ] && [ -r /dev/tty ]; then
+        tty_in="/dev/tty"
+    elif [ ! -t 0 ]; then
+        error "Interactive menu requires a terminal (TTY)."
+        exit 1
+    fi
+
+    echo ""
+    echo -e "${BLUE}=== Installer Antigravity CLI (agy / gemini) - Linux ===${NC}"
+    echo "Pilih mode instalasi:"
+    echo "  1) Install User-level (~/.local/bin) - agy + gemini [Default]"
+    echo "  2) Install System-wide (/usr/local/bin, sudo) - agy + gemini"
+    echo "  3) Force Reinstall / Update (User-level)"
+    echo "  4) Force Reinstall / Update (System-wide, sudo)"
+    echo "  5) Install agy saja tanpa symlink gemini (User-level)"
+    echo "  6) Install ke folder custom"
+    echo "  0) Keluar"
+    echo ""
+
+    local choice
+    printf "Masukkan pilihan [1-6, 0 untuk keluar]: "
+    read -r choice < "$tty_in"
+
+    case "$choice" in
+        1|"")
+            TARGET_DIR="${HOME}/.local/bin"
+            USE_SYSTEM=false
+            ;;
+        2)
+            USE_SYSTEM=true
+            TARGET_DIR="/usr/local/bin"
+            ;;
+        3)
+            TARGET_DIR="${HOME}/.local/bin"
+            USE_SYSTEM=false
+            FORCE_INSTALL=true
+            ;;
+        4)
+            USE_SYSTEM=true
+            TARGET_DIR="/usr/local/bin"
+            FORCE_INSTALL=true
+            ;;
+        5)
+            TARGET_DIR="${HOME}/.local/bin"
+            USE_SYSTEM=false
+            CREATE_GEMINI_SYMLINK=false
+            ;;
+        6)
+            printf "Masukkan path folder tujuan: "
+            read -r TARGET_DIR < "$tty_in"
+            if [ -z "$TARGET_DIR" ]; then
+                error "Path folder tidak boleh kosong."
+                exit 1
+            fi
+            USE_SYSTEM=false
+            ;;
+        0)
+            info "Instalasi dibatalkan."
+            exit 0
+            ;;
+        *)
+            error "Pilihan tidak valid: $choice"
+            exit 1
+            ;;
+    esac
+}
+
 main() {
+    if [ "$INTERACTIVE_MENU" = true ]; then
+        show_interactive_menu
+    fi
     check_environment
     install_dependencies
     install_agy

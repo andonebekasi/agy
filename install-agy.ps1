@@ -43,6 +43,9 @@ param(
 
     [switch]$NoPath,
 
+    [Alias("m")]
+    [switch]$Menu,
+
     [Alias("h")]
     [switch]$Help
 )
@@ -86,8 +89,11 @@ function Write-Err {
 }
 
 function Show-Usage {
-    $scriptName = Split-Path -Leaf $PSCommandPath
-    if ([string]::IsNullOrEmpty($scriptName)) { $scriptName = "install-agy.ps1" }
+    $scriptName = if (-not [string]::IsNullOrEmpty($PSCommandPath)) {
+        Split-Path -Leaf $PSCommandPath
+    } else {
+        "install-agy.ps1"
+    }
     @"
 Automated installer for Google Antigravity CLI (agy / gemini) on Windows.
 
@@ -99,6 +105,7 @@ Options:
   -Force           Reinstall even if agy.exe is already installed
   -NoGemini        Do not create the 'gemini.exe' link/copy alongside 'agy.exe'
   -NoPath          Do not modify User/Machine PATH environment variable
+  -Menu, -m        Launch interactive menu to choose installation mode
   -Help, -h        Show this help message
 
 Examples:
@@ -309,10 +316,64 @@ function Test-Installation {
     }
 }
 
+function Show-InteractiveMenu {
+    Write-Host ""
+    Write-Host "=== Installer Antigravity CLI (agy / gemini) - Windows ===" -ForegroundColor Cyan
+    Write-Host "Pilih mode instalasi:"
+    Write-Host "  1) Install User-level (%LOCALAPPDATA%\agy\bin) - agy + gemini [Default]"
+    Write-Host "  2) Install System-wide (%ProgramFiles%\Antigravity\bin, butuh Admin)"
+    Write-Host "  3) Force Reinstall / Update (User-level)"
+    Write-Host "  4) Force Reinstall / Update (System-wide, butuh Admin)"
+    Write-Host "  5) Install agy.exe saja tanpa alias gemini.exe (User-level)"
+    Write-Host "  6) Install ke folder custom"
+    Write-Host "  0) Keluar"
+    Write-Host ""
+
+    $choice = Read-Host "Masukkan pilihan [1-6, 0 untuk keluar]"
+    switch ($choice) {
+        { $_ -eq "1" -or $_ -eq "" } {
+            # Default settings
+        }
+        "2" {
+            $script:System = $true
+        }
+        "3" {
+            $script:Force = $true
+        }
+        "4" {
+            $script:System = $true
+            $script:Force = $true
+        }
+        "5" {
+            $script:NoGemini = $true
+        }
+        "6" {
+            $customDir = Read-Host "Masukkan path folder tujuan (contoh: C:\Tools\agy)"
+            if ([string]::IsNullOrWhiteSpace($customDir)) {
+                Write-Err "Path folder tidak boleh kosong."
+                exit 1
+            }
+            $script:Dir = $customDir
+        }
+        "0" {
+            Write-Info "Instalasi dibatalkan."
+            exit 0
+        }
+        default {
+            Write-Err "Pilihan tidak valid: $choice"
+            exit 1
+        }
+    }
+}
+
 # --- Main ---
 if ($Help) {
     Show-Usage
     exit 0
+}
+
+if ($Menu) {
+    Show-InteractiveMenu
 }
 
 Test-Environment

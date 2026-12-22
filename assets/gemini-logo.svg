@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="Google Gemini Logo">
+  <defs>
+    <linearGradient id="geminiGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4285F4" />
+      <stop offset="50%" stop-color="#9B72CB" />
+      <stop offset="100%" stop-color="#D96570" />
+    </linearGradient>
+  </defs>
+  <path fill="url(#geminiGrad)" d="M64 4C64 37.137 37.137 64 4 64C37.137 64 64 90.863 64 124C64 90.863 90.863 64 124 64C90.863 64 64 37.137 64 4Z" />
+</svg>
