@@ -202,7 +202,115 @@ agy -p "Jelaskan struktur project ini"
 
 ---
 
+## 4. Installer Tambahan: GitHub Copilot CLI & Claude Code CLI
+
+Repo ini juga menyediakan script installer otomatis via `curl` (Bash untuk Linux & PowerShell/CMD untuk Windows) untuk **GitHub Copilot CLI** (`copilot`) dan **Claude Code CLI** (`claude`).
+
+### A. GitHub Copilot CLI (`copilot`)
+
+#### 1) Install via `curl` dari Repo
+
+- **Linux (Bash):**
+  ```bash
+  # Default (User-level ~/.local/bin)
+  curl -fsSL https://raw.githubusercontent.com/andonebekasi/agy/main/install-copilot.sh | bash
+
+  # Mode Interaktif
+  curl -fsSL https://raw.githubusercontent.com/andonebekasi/agy/main/install-copilot.sh | bash -s -- --menu
+
+  # System-wide (/usr/local/bin)
+  curl -fsSL https://raw.githubusercontent.com/andonebekasi/agy/main/install-copilot.sh | bash -s -- --system
+
+  # Install via npm (@github/copilot) atau Prerelease
+  curl -fsSL https://raw.githubusercontent.com/andonebekasi/agy/main/install-copilot.sh | bash -s -- --npm
+  curl -fsSL https://raw.githubusercontent.com/andonebekasi/agy/main/install-copilot.sh | bash -s -- --prerelease
+  ```
+
+- **Windows (PowerShell):**
+  ```powershell
+  # Default (via WinGet, fallback ke npm)
+  curl.exe -fsSL https://raw.githubusercontent.com/andonebekasi/agy/main/install-copilot.ps1 | powershell -NoProfile -ExecutionPolicy Bypass -Command -
+
+  # Mode Interaktif
+  curl.exe -fsSL https://raw.githubusercontent.com/andonebekasi/agy/main/install-copilot.ps1 -o "$env:TEMP\install-copilot.ps1"; powershell -NoProfile -ExecutionPolicy Bypass -File "$env:TEMP\install-copilot.ps1" -Menu; Remove-Item "$env:TEMP\install-copilot.ps1" -Force -ErrorAction SilentlyContinue
+  ```
+
+- **Windows (CMD):**
+  ```cmd
+  curl.exe -fsSL https://raw.githubusercontent.com/andonebekasi/agy/main/install-copilot.ps1 -o "%TEMP%\install-copilot.ps1" && powershell -NoProfile -ExecutionPolicy Bypass -File "%TEMP%\install-copilot.ps1" & del "%TEMP%\install-copilot.ps1"
+  ```
+
+#### 2) Verifikasi, Login & Pemakaian (`copilot`)
+
+```bash
+# 1. Cek versi
+copilot --version
+
+# 2. Masuk ke folder project & jalankan Copilot CLI
+cd /path/ke/project
+copilot
+```
+
+- **Login:** Di dalam sesi `copilot`, jalankan `/login`, lalu buka URL `https://github.com/login/device` di browser dan masukkan kode device yang tampil. Untuk server/CI tanpa browser, bisa juga set `export GH_TOKEN="github_pat_xxxx"`.
+- **One-shot prompt (non-interaktif):**
+  ```bash
+  copilot -p "Jelaskan struktur project ini"
+  ```
+
+---
+
+### B. Claude Code CLI (`claude`)
+
+#### 1) Install via `curl` dari Repo
+
+- **Linux (Bash):**
+  ```bash
+  # Default (channel: stable)
+  curl -fsSL https://raw.githubusercontent.com/andonebekasi/agy/main/install-claude.sh | bash
+
+  # Mode Interaktif
+  curl -fsSL https://raw.githubusercontent.com/andonebekasi/agy/main/install-claude.sh | bash -s -- --menu
+
+  # Channel latest + force update
+  curl -fsSL https://raw.githubusercontent.com/andonebekasi/agy/main/install-claude.sh | bash -s -- --channel latest --force
+  ```
+
+- **Windows (PowerShell):** *(disarankan sudah terpasang [Git for Windows](https://git-scm.com/downloads))*
+  ```powershell
+  # Default (channel: stable)
+  curl.exe -fsSL https://raw.githubusercontent.com/andonebekasi/agy/main/install-claude.ps1 | powershell -NoProfile -ExecutionPolicy Bypass -Command -
+
+  # Mode Interaktif
+  curl.exe -fsSL https://raw.githubusercontent.com/andonebekasi/agy/main/install-claude.ps1 -o "$env:TEMP\install-claude.ps1"; powershell -NoProfile -ExecutionPolicy Bypass -File "$env:TEMP\install-claude.ps1" -Menu; Remove-Item "$env:TEMP\install-claude.ps1" -Force -ErrorAction SilentlyContinue
+  ```
+
+- **Windows (CMD):**
+  ```cmd
+  curl.exe -fsSL https://raw.githubusercontent.com/andonebekasi/agy/main/install-claude.ps1 -o "%TEMP%\install-claude.ps1" && powershell -NoProfile -ExecutionPolicy Bypass -File "%TEMP%\install-claude.ps1" & del "%TEMP%\install-claude.ps1"
+  ```
+
+#### 2) Verifikasi, Login & Pemakaian (`claude`)
+
+```bash
+# 1. Cek versi
+claude --version
+
+# 2. Masuk ke folder project & jalankan Claude Code CLI
+cd /path/ke/project
+claude
+```
+
+- **Login:** Pada pemakaian pertama (atau lewat `/login` di dalam sesi), pilih akun **Claude (Pro/Max/Team/Enterprise)** atau **Anthropic Console**, lalu selesaikan autentikasi browser. Untuk server/CI tanpa browser, bisa juga set `export ANTHROPIC_API_KEY="sk-ant-xxxx"`.
+- **One-shot prompt (non-interaktif):**
+  ```bash
+  claude -p "Jelaskan struktur project ini"
+  ```
+
+---
+
 ## Dokumentasi Lengkap
 
-- Panduan detail Linux (opsi lanjutan, SSH/headless, troubleshooting): [HOWTO-AGY.md](HOWTO-AGY.md)
-- Panduan detail Windows (opsi lanjutan, SSH/Server Core, troubleshooting): [HOWTO-AGY-WINDOWS.md](HOWTO-AGY-WINDOWS.md)
+- Panduan detail Antigravity CLI Linux: [HOWTO-AGY.md](HOWTO-AGY.md)
+- Panduan detail Antigravity CLI Windows: [HOWTO-AGY-WINDOWS.md](HOWTO-AGY-WINDOWS.md)
+- Panduan detail GitHub Copilot CLI (Install, Login & Penggunaan): [HOWTO-COPILOT.md](HOWTO-COPILOT.md)
+- Panduan detail Claude Code CLI (Install, Login & Penggunaan): [HOWTO-CLAUDE.md](HOWTO-CLAUDE.md)
